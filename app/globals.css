@@ -1,26 +1,396 @@
 @import "tailwindcss";
 
+/*
+  Vintop design tokens — two committed art directions on one skeleton.
+  "daylight" (default): pure white, deep raspberry carries the brand.
+  "factory": near-black, raspberry + steel under low light.
+  All color in OKLCH. Contrast verified: ink/bg ≥ 7:1, muted/bg ≥ 4.5:1,
+  on-brand text on brand fills ≥ 4.5:1 in both themes.
+*/
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --bg: oklch(1 0 0);
+  --surface: oklch(0.965 0.007 340);
+  --ink: oklch(0.185 0.015 340);
+  --muted: oklch(0.42 0.02 340);
+  --brand: oklch(0.36 0.147 340);
+  --brand-deep: oklch(0.285 0.12 340);
+  --on-brand: oklch(0.985 0.004 340);
+  --on-brand-soft: oklch(0.86 0.045 342);
+  --accent: oklch(0.46 0.105 235);
+  --line: oklch(0.885 0.012 340);
+  --line-on-brand: oklch(0.45 0.1 340);
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-overlay: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+
+  --space-section: clamp(4.5rem, 9vw, 8rem);
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+
+  /* Type direction (switchable via data-type: archivo | anton | young | mono) */
+  --font-display: var(--font-archivo);
+  --font-subhead: var(--font-archivo);
+  --font-body: var(--font-archivo);
+  --font-spec-face: var(--font-archivo);
+  --display-weight: 740;
+  --display-stretch: 118%;
+  --display-case: none;
+  --display-track: -0.025em;
+  --display-leading: 1.02;
+  --h2-weight: 700;
+  --h2-stretch: 114%;
+  --h2-track: -0.02em;
+  --subhead-weight: 660;
+}
+
+:root[data-type="anton"] {
+  --font-display: var(--font-anton);
+  --font-subhead: var(--font-hanken);
+  --font-body: var(--font-hanken);
+  --display-weight: 400;
+  --display-stretch: 100%;
+  --display-case: uppercase;
+  --display-track: 0.012em;
+  --display-leading: 0.98;
+  --h2-weight: 400;
+  --h2-stretch: 100%;
+  --h2-track: 0.012em;
+  --subhead-weight: 700;
+}
+
+:root[data-type="young"] {
+  --font-display: var(--font-young);
+  --font-subhead: var(--font-young);
+  --display-weight: 400;
+  --display-stretch: 100%;
+  --display-track: -0.008em;
+  --display-leading: 1.06;
+  --h2-weight: 400;
+  --h2-stretch: 100%;
+  --h2-track: -0.005em;
+  --subhead-weight: 400;
+}
+
+:root[data-type="mono"] {
+  --font-spec-face: var(--font-spline-mono);
+}
+
+:root[data-theme="factory"] {
+  color-scheme: dark;
+
+  --bg: oklch(0.115 0 0);
+  --surface: oklch(0.165 0.01 340);
+  --ink: oklch(0.93 0.006 340);
+  --muted: oklch(0.705 0.015 340);
+  --brand: oklch(0.55 0.17 343);
+  --brand-deep: oklch(0.21 0.06 340);
+  --on-brand: oklch(0.985 0.004 340);
+  --on-brand-soft: oklch(0.87 0.05 342);
+  --accent: oklch(0.8 0.1 220);
+  --line: oklch(0.27 0.012 340);
+  --line-on-brand: oklch(0.42 0.09 340);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-soft: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-on-brand: var(--on-brand);
+  --color-on-brand-soft: var(--on-brand-soft);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --color-line-on-brand: var(--line-on-brand);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-kerning: normal;
+  transition: background-color 320ms var(--ease-out-quart),
+    color 320ms var(--ease-out-quart);
+}
+
+::selection {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* ---- Type system: one family (Archivo), contrast via width + weight ---- */
+
+.type-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(2.375rem, 5vw + 1rem, 4.25rem);
+  line-height: var(--display-leading);
+  letter-spacing: var(--display-track);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  text-transform: var(--display-case);
+  text-wrap: balance;
+}
+
+.type-h2 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 2.4vw + 0.85rem, 2.625rem);
+  line-height: 1.06;
+  letter-spacing: var(--h2-track);
+  font-weight: var(--h2-weight);
+  font-stretch: var(--h2-stretch);
+  text-transform: var(--display-case);
+  text-wrap: balance;
+}
+
+.type-h3 {
+  font-family: var(--font-subhead), system-ui, sans-serif;
+  font-size: clamp(1.1875rem, 0.7vw + 1rem, 1.4375rem);
+  line-height: 1.25;
+  letter-spacing: -0.008em;
+  font-weight: var(--subhead-weight);
+  font-stretch: 106%;
+  text-wrap: balance;
+}
+
+.type-lead {
+  font-size: clamp(1.0625rem, 0.5vw + 0.95rem, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.type-caps {
+  font-size: 0.8125rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 640;
+  font-stretch: 106%;
+}
+
+.type-spec {
+  font-family: var(--font-spec-face), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-stretch: 103%;
+}
+
+.type-spec .type-caps {
+  font-family: inherit;
+}
+
+/* ---- Motion ---- */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-rise {
+  animation: rise-in 760ms var(--ease-out-expo) both;
+}
+
+.hero-rise-late {
+  animation: rise-in 760ms 140ms var(--ease-out-expo) both;
+}
+
+.hero-fade {
+  animation: fade-in 900ms 240ms var(--ease-out-quart) both;
+}
+
+/* Hero entrance choreography: words rise out of a mask, media unclips,
+   the spec chip lands last. One rehearsed moment, not scattered effects. */
+
+.mask-word {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.mask-word > span {
+  display: inline-block;
+  transform: translateY(118%);
+  animation: word-up 720ms var(--ease-out-expo) both;
+  animation-delay: calc(90ms + var(--i, 0) * 60ms);
+}
+
+@keyframes word-up {
+  to {
+    transform: translateY(0);
+  }
+}
+
+.brand-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.brand-underline::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.02em;
+  bottom: -0.06em;
+  height: 0.08em;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: draw-x 640ms var(--ease-out-quart) 880ms both;
+}
+
+@keyframes draw-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-media {
+  animation: media-reveal 950ms var(--ease-out-expo) 240ms both;
+}
+
+@keyframes media-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(14% 4% 14% 4% round 1.5rem);
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 1rem);
+    transform: scale(1);
+  }
+}
+
+.hero-chip {
+  animation: rise-in 700ms var(--ease-out-expo) 1050ms both;
+}
+
+.hero-field {
+  background:
+    radial-gradient(
+      58% 46% at 12% 0%,
+      color-mix(in oklab, var(--brand) 8%, transparent),
+      transparent 72%
+    );
+}
+
+/* Scroll-driven list reveals. Scoped to real lists (timeline chapters,
+   contract figures, spec rows) — never a blanket section fade. Fallback:
+   browsers without scroll timelines simply show everything. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .view-rise {
+      animation: view-rise-kf linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 45%;
+    }
+  }
+}
+
+@keyframes view-rise-kf {
+  from {
+    opacity: 0;
+    transform: translateY(1.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee 48s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-rise-late,
+  .hero-fade {
+    animation: fade-in 240ms ease-out both;
+  }
+  .marquee-track {
+    animation: none;
+    transform: none;
+  }
+  body {
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* Theme-conditional content (hero photo swaps with the art direction) */
+
+:root[data-theme="factory"] .only-daylight {
+  display: none;
+}
+
+:root:not([data-theme="factory"]) .only-factory {
+  display: none;
+}
+
+/* ---- Shared affordances ---- */
+
+a,
+button,
+summary {
+  outline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
