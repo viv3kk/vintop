@@ -1,7 +1,12 @@
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface">
-      <div className="mx-auto max-w-6xl px-(--gutter) py-14">
+    <footer className="overflow-clip border-t border-line bg-surface">
+      <div className="mx-auto max-w-6xl px-(--gutter) pt-14">
+        <p aria-hidden="true" className="footer-mark -mb-2 translate-y-[0.12em]">
+          VINTOP
+        </p>
+      </div>
+      <div className="mx-auto max-w-6xl px-(--gutter) pb-14 pt-10">
         <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
           <div className="max-w-sm">
             <p className="text-lg font-bold text-ink" style={{ fontFamily: "var(--font-archivo)", fontStretch: "122%" }}>

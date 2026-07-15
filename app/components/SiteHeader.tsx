@@ -4,6 +4,7 @@ import { useState } from "react";
 
 const NAV = [
   { href: "#products", label: "Products" },
+  { href: "#facility", label: "Facility" },
   { href: "#contract-manufacturing", label: "Contract Manufacturing" },
   { href: "#heritage", label: "About" },
   { href: "#contact", label: "Contact" },
@@ -13,7 +14,15 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-(--z-sticky) border-b border-line bg-bg/90 backdrop-blur-sm">
+    <header
+      data-site-header
+      className="sticky top-0 z-(--z-sticky) border-b border-line bg-bg/90 backdrop-blur-sm"
+    >
+      <div
+        aria-hidden="true"
+        data-scroll-progress
+        className="scroll-progress"
+      />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-(--gutter)">
         <a
           href="#top"

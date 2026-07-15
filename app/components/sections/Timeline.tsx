@@ -23,7 +23,11 @@ const CHAPTERS = [
 
 export default function Timeline() {
   return (
-    <section id="heritage" className="bg-surface py-(--space-section)">
+    <section
+      id="heritage"
+      data-fx-timeline
+      className="bg-surface py-(--space-section)"
+    >
       <div className="mx-auto max-w-6xl px-(--gutter)">
         <h2 className="type-h2 max-w-[24ch] text-ink">
           Fifty years in food. First in softy.
@@ -31,7 +35,10 @@ export default function Timeline() {
 
         <ol className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {CHAPTERS.map((chapter) => (
-            <li key={chapter.year} className="view-rise border-t-2 border-brand pt-5">
+            <li
+              key={chapter.year}
+              className="chapter view-rise border-t-2 border-brand pt-5"
+            >
               <p
                 className="type-spec text-[2rem] font-bold leading-none text-brand"
                 style={{ fontStretch: "116%" }}

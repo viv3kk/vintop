@@ -30,7 +30,7 @@ const SPECS = [
 
 export default function SpecSpotlight() {
   return (
-    <section className="bg-brand-deep py-(--space-section) text-on-brand">
+    <section className="relative -mt-9 rounded-t-[2.5rem] bg-brand-deep py-(--space-section) text-on-brand sm:rounded-t-[3.5rem]">
       <div className="mx-auto max-w-6xl px-(--gutter)">
         <h2 className="type-h2 max-w-[22ch]">Straight from the spec sheet.</h2>
         <p className="type-lead mt-4 max-w-[56ch] text-on-brand-soft">

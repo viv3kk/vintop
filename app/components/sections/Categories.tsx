@@ -18,6 +18,7 @@ export default function Categories() {
           {/* Feature: Beverages & Ice Creams */}
           <article className="group relative overflow-hidden rounded-2xl">
             <Image
+              data-fx-parallax
               src="https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?auto=format&fit=crop&w=1400&q=80"
               alt="Strawberry softy cone — one of 20+ softy flavours made from Vintop premix"
               width={1100}
@@ -45,6 +46,7 @@ export default function Categories() {
             {/* Bakery */}
             <article className="view-rise group grid overflow-hidden rounded-2xl border border-line sm:grid-cols-[0.9fr_1.1fr]">
               <Image
+                data-fx-parallax
                 src="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=800&q=80"
                 alt="Frosted eggless cupcakes baked from Top Bake premix"
                 width={640}
@@ -71,6 +73,7 @@ export default function Categories() {
             {/* HoReCa */}
             <article className="view-rise group grid overflow-hidden rounded-2xl border border-line sm:grid-cols-[0.9fr_1.1fr]">
               <Image
+                data-fx-parallax
                 src="https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80"
                 alt="A hotel bakery counter stocked for morning service"
                 width={640}

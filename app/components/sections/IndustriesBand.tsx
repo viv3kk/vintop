@@ -37,7 +37,10 @@ function TrackItems({ hidden }: { hidden?: boolean }) {
 export default function IndustriesBand() {
   return (
     <section aria-label="Industries served" className="overflow-hidden bg-brand-deep py-5">
-      <div className="marquee-track flex w-max motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-2 motion-reduce:px-(--gutter)">
+      <div
+        data-fx-marquee
+        className="marquee-track flex w-max motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-2 motion-reduce:px-(--gutter)"
+      >
         <TrackItems />
         <TrackItems hidden />
       </div>

@@ -133,7 +133,7 @@ body {
 
 .type-display {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-size: clamp(2.375rem, 5vw + 1rem, 4.25rem);
+  font-size: clamp(2.5rem, 4.6vw + 1.05rem, 5.25rem);
   line-height: var(--display-leading);
   letter-spacing: var(--display-track);
   font-weight: var(--display-weight);
@@ -393,4 +393,124 @@ html {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* ---- Hero stage: full-bleed powder scene behind the headline ---- */
+
+.hero-stage {
+  position: relative;
+  overflow: clip;
+}
+
+.powder-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1400ms var(--ease-out-quart);
+  pointer-events: none;
+}
+
+.powder-canvas.is-ready {
+  opacity: 1;
+}
+
+.hero-stage > .hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Header choreography (driven by ScrollFX) ---- */
+
+[data-site-header] {
+  transition:
+    transform 340ms var(--ease-out-quart),
+    background-color 320ms var(--ease-out-quart);
+  will-change: transform;
+}
+
+[data-site-header].header-hidden {
+  transform: translateY(-100%);
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* ---- Process line (facility walk) ---- */
+
+.process-path {
+  stroke: var(--brand);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.process-rail {
+  background: var(--brand);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.station {
+  transition:
+    opacity 480ms var(--ease-out-quart),
+    transform 480ms var(--ease-out-quart);
+}
+
+.station .station-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 999px;
+  border: 2px solid var(--brand);
+  background: var(--bg);
+  transition: background-color 320ms var(--ease-out-quart),
+    box-shadow 320ms var(--ease-out-quart);
+}
+
+.station.is-active .station-dot {
+  background: var(--brand);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--brand) 18%, transparent);
+}
+
+/* ---- Timeline scrub activation: chapters light up in sequence ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js-timeline .chapter {
+    animation: none; /* hand the reveal over from view-rise to the scrub */
+    opacity: 0.38;
+    border-color: var(--line);
+    transition:
+      opacity 460ms var(--ease-out-quart),
+      border-color 460ms var(--ease-out-quart);
+  }
+  .js-timeline .chapter.is-active {
+    opacity: 1;
+    border-color: var(--brand);
+  }
+}
+
+/* ---- Footer wordmark close ---- */
+
+.footer-mark {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 760;
+  font-stretch: 124%;
+  font-size: clamp(3.25rem, 13.5vw, 10.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  color: color-mix(in oklab, var(--brand) 11%, transparent);
+  user-select: none;
+  white-space: nowrap;
+}
+
+:root[data-theme="factory"] .footer-mark {
+  color: color-mix(in oklab, var(--brand) 22%, transparent);
 }
