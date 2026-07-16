@@ -5,10 +5,15 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /*
-  Single scroll-choreography orchestrator. Sections stay server components;
-  effects attach to data attributes after hydration. Everything lives inside
-  gsap.matchMedia, so reduced-motion users get the static page (plus the
-  existing CSS fallbacks) untouched.
+  The scroll story, in one orchestrator. Sections stay server components;
+  every effect hangs off a data attribute. All of it lives inside
+  gsap.matchMedia — reduced-motion visitors get the static page plus the
+  CSS fallbacks, untouched.
+
+  Chapters:
+    hero continuity dot → heritage draw + counters → conveyor →
+    process line (pouch travels, vignettes play, truck leaves) →
+    contract package build → trust stamps.
 */
 
 gsap.registerPlugin(ScrollTrigger);
@@ -30,7 +35,7 @@ export default function ScrollFX() {
         if (!motionOK) return;
         const cleanups: Array<() => void> = [];
 
-        /* --- Reading-progress hairline under the header --- */
+        /* ---- Reading-progress hairline ---- */
         const progress = document.querySelector<HTMLElement>(
           "[data-scroll-progress]",
         );
@@ -42,18 +47,14 @@ export default function ScrollFX() {
           });
         }
 
-        /* --- Header: retreat on scroll down, return on scroll up --- */
-        const header = document.querySelector<HTMLElement>(
-          "[data-site-header]",
-        );
+        /* ---- Header: retreat down, return up ---- */
+        const header = document.querySelector<HTMLElement>("[data-site-header]");
         if (header) {
           ScrollTrigger.create({
             start: "top top",
             end: "max",
             onUpdate(self) {
-              const menuOpen = header.querySelector(
-                '[aria-expanded="true"]',
-              );
+              const menuOpen = header.querySelector('[aria-expanded="true"]');
               if (self.direction === 1 && self.scroll() > 480 && !menuOpen) {
                 header.classList.add("header-hidden");
               } else {
@@ -63,10 +64,50 @@ export default function ScrollFX() {
           });
         }
 
-        /* --- Industries marquee: scroll velocity feeds the belt speed --- */
-        const track = document.querySelector<HTMLElement>(
-          "[data-fx-marquee]",
-        );
+        /* ---- Magnetic buttons ---- */
+        document.querySelectorAll<HTMLElement>(".btn-magnetic").forEach((btn) => {
+          const move = (e: PointerEvent) => {
+            const r = btn.getBoundingClientRect();
+            const dx = e.clientX - (r.left + r.width / 2);
+            const dy = e.clientY - (r.top + r.height / 2);
+            gsap.to(btn, {
+              x: dx * 0.14,
+              y: dy * 0.22,
+              duration: 0.4,
+              ease: "power3.out",
+            });
+          };
+          const leave = () =>
+            gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.5)" });
+          btn.addEventListener("pointermove", move);
+          btn.addEventListener("pointerleave", leave);
+          cleanups.push(() => {
+            btn.removeEventListener("pointermove", move);
+            btn.removeEventListener("pointerleave", leave);
+          });
+        });
+
+        /* ---- Counters ---- */
+        document
+          .querySelectorAll<HTMLElement>("[data-count-to]")
+          .forEach((el) => {
+            const to = parseFloat(el.dataset.countTo ?? "0");
+            const suffix = el.dataset.countSuffix ?? "";
+            const state = { n: 0 };
+            gsap.to(state, {
+              n: to,
+              duration: 1.4,
+              ease: "power2.out",
+              snap: { n: 1 },
+              scrollTrigger: { trigger: el, start: "top 85%", once: true },
+              onUpdate() {
+                el.textContent = `${state.n}${suffix}`;
+              },
+            });
+          });
+
+        /* ---- Industries marquee: velocity-reactive belt ---- */
+        const track = document.querySelector<HTMLElement>("[data-fx-marquee]");
         if (track) {
           track.style.animation = "none";
           const belt = gsap.to(track, {
@@ -87,24 +128,18 @@ export default function ScrollFX() {
           };
           gsap.ticker.add(settle);
           cleanups.push(() => gsap.ticker.remove(settle));
-          ScrollTrigger.create({
-            trigger: track.parentElement,
-            start: "top bottom",
-            end: "bottom top",
-            onToggle: (self) => (self.isActive ? belt.play() : belt.pause()),
-          });
         }
 
-        /* --- Category imagery: slow parallax drift inside its mask --- */
+        /* ---- Image parallax inside masks ---- */
         document
           .querySelectorAll<HTMLElement>("[data-fx-parallax]")
           .forEach((img) => {
-            gsap.set(img, { scale: 1.14 });
+            gsap.set(img, { scale: 1.12 });
             gsap.fromTo(
               img,
-              { yPercent: -6 },
+              { yPercent: -5 },
               {
-                yPercent: 6,
+                yPercent: 5,
                 ease: "none",
                 scrollTrigger: {
                   trigger: img.closest("article") ?? img,
@@ -116,14 +151,103 @@ export default function ScrollFX() {
             );
           });
 
-        /* --- Process line: the walk down the production line --- */
+        /* ---- Transition: the last sprinkle rides into Chapter 2 ---- */
+        const dot = document.querySelector<HTMLElement>("[data-continuity-dot]");
+        const heroStage = document.querySelector<HTMLElement>(".hero-stage");
+        if (dot && heroStage) {
+          gsap.fromTo(
+            dot,
+            { autoAlpha: 0, y: 0 },
+            {
+              autoAlpha: 1,
+              y: 220,
+              ease: "none",
+              scrollTrigger: {
+                trigger: heroStage,
+                start: "bottom 85%",
+                end: "bottom 25%",
+                scrub: 0.4,
+              },
+            },
+          );
+          gsap.to(dot, {
+            autoAlpha: 0,
+            scrollTrigger: {
+              trigger: heroStage,
+              start: "bottom 24%",
+              end: "bottom 5%",
+              scrub: true,
+            },
+          });
+        }
+
+        /* ---- Chapter 2: heritage draws itself ---- */
+        const timeline = document.querySelector<HTMLElement>("[data-fx-timeline]");
+        if (timeline) {
+          timeline.classList.add("js-timeline");
+          const chapters = gsap.utils.toArray<HTMLElement>(
+            timeline.querySelectorAll(".chapter"),
+          );
+          const draw = timeline.querySelector<HTMLElement>(".timeline-draw");
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: timeline,
+              start: "top 70%",
+              end: "bottom 60%",
+              scrub: 0.5,
+            },
+          });
+          if (draw) tl.to(draw, { scaleX: 1, ease: "none", duration: 1 }, 0);
+          else tl.to({}, { duration: 1 });
+          chapters.forEach((chapter, i) => {
+            const at = (i / chapters.length) * 0.9;
+            tl.add(() => {
+              chapter.classList.toggle(
+                "is-active",
+                (tl.scrollTrigger?.progress ?? 0) >= at,
+              );
+            }, at + 0.02);
+          });
+        }
+
+        /* ---- Chapter 3: conveyor — belt runs, cards ride in ---- */
+        const beltLine = document.querySelector<HTMLElement>("[data-fx-belt]");
+        if (beltLine) {
+          gsap.to(beltLine, {
+            backgroundPositionX: "-=520px",
+            ease: "none",
+            duration: 26,
+            repeat: -1,
+          });
+        }
+        const conveyor = document.querySelector<HTMLElement>("[data-fx-conveyor]");
+        if (conveyor) {
+          gsap.fromTo(
+            conveyor.children,
+            { x: 90 },
+            {
+              x: 0,
+              ease: "power1.out",
+              stagger: 0.12,
+              scrollTrigger: {
+                trigger: conveyor,
+                start: "top 88%",
+                end: "top 45%",
+                scrub: 0.5,
+              },
+            },
+          );
+        }
+
+        /* ---- Chapter 5: walk the line ---- */
         const processSection =
           document.querySelector<HTMLElement>("[data-fx-process]");
         if (processSection) {
           const path =
             processSection.querySelector<SVGPathElement>(".process-path");
-          const rail =
-            processSection.querySelector<HTMLElement>(".process-rail");
+          const rail = processSection.querySelector<HTMLElement>(".process-rail");
+          const pouch = processSection.querySelector<HTMLElement>(".travel-pouch");
+          const ol = processSection.querySelector<HTMLElement>("ol");
           const stations = gsap.utils.toArray<HTMLElement>(
             processSection.querySelectorAll(".station"),
           );
@@ -134,10 +258,11 @@ export default function ScrollFX() {
               ? {
                   trigger: processSection,
                   start: "top top",
-                  end: "+=1500",
+                  end: "+=1800",
                   pin: true,
                   scrub: 0.5,
                   anticipatePin: 1,
+                  invalidateOnRefresh: true,
                 }
               : {
                   trigger: processSection,
@@ -155,12 +280,38 @@ export default function ScrollFX() {
           if (rail && !desktop) {
             tl.to(rail, { scaleY: 1, duration: 1 }, 0);
           }
+
+          /* the pouch travels dot to dot */
+          if (pouch && ol && desktop) {
+            const dotX = (i: number) => {
+              const d = stations[i]?.querySelector(".station-dot");
+              if (!d) return 0;
+              return (
+                d.getBoundingClientRect().left -
+                ol.getBoundingClientRect().left -
+                6
+              );
+            };
+            gsap.set(pouch, { autoAlpha: 0 });
+            tl.to(pouch, { autoAlpha: 1, duration: 0.04 }, 0);
+            for (let i = 1; i < stations.length; i++) {
+              tl.to(
+                pouch,
+                { x: () => dotX(i), duration: 0.9 / (stations.length - 1) },
+                (i - 1) * (0.9 / (stations.length - 1)) + 0.04,
+              );
+            }
+            gsap.set(pouch, { x: () => dotX(0) });
+          }
+
+          /* stations light up; each vignette plays its beat */
+          const seg = 0.9 / stations.length;
           stations.forEach((station, i) => {
-            const at = (i / stations.length) * 0.92;
+            const at = i * seg;
             tl.fromTo(
               station,
               { autoAlpha: 0.25, y: desktop ? 20 : 12 },
-              { autoAlpha: 1, y: 0, duration: 0.09, ease: "power2.out" },
+              { autoAlpha: 1, y: 0, duration: 0.08, ease: "power2.out" },
               at,
             );
             tl.add(() => {
@@ -169,37 +320,98 @@ export default function ScrollFX() {
                 (tl.scrollTrigger?.progress ?? 0) >= at,
               );
             }, at + 0.01);
+
+            const beat = { pos: at + 0.03, dur: seg * 0.8 };
+            const bags = station.querySelectorAll(".vg-bag");
+            if (bags.length) {
+              tl.fromTo(
+                bags,
+                { scale: 0.5, transformOrigin: "50% 100%" },
+                { scale: 1, duration: beat.dur / 2, ease: "back.out(2)", stagger: 0.04 },
+                beat.pos,
+              );
+            }
+            const spin = station.querySelectorAll(".vg-spin:not(.vg-wheel)");
+            if (spin.length) {
+              tl.to(spin, { rotation: 540, duration: beat.dur }, beat.pos);
+            }
+            const bubbles = station.querySelectorAll(".vg-bubble");
+            if (bubbles.length) {
+              tl.fromTo(
+                bubbles,
+                { y: 6, autoAlpha: 0 },
+                { y: -10, autoAlpha: 1, duration: beat.dur, stagger: 0.05 },
+                beat.pos,
+              );
+            }
+            const seal = station.querySelectorAll(".vg-seal");
+            if (seal.length) {
+              tl.fromTo(
+                seal,
+                { scaleX: 0, transformOrigin: "0 50%" },
+                { scaleX: 1, duration: beat.dur / 2 },
+                beat.pos,
+              );
+            }
           });
+
+          /* transition out: the truck drives off toward Chapter 6 */
+          const truck = processSection.querySelector(".vg-truck");
+          const wheels = processSection.querySelectorAll(".vg-wheel");
+          if (truck) {
+            tl.to(truck, { x: 180, duration: 0.1, ease: "power1.in" }, 0.92);
+            tl.to(wheels, { rotation: 720, duration: 0.1 }, 0.92);
+          }
         }
 
-        /* --- Heritage chapters: light up as the line draws across --- */
-        const timeline = document.querySelector<HTMLElement>(
-          "[data-fx-timeline]",
-        );
-        if (timeline) {
-          timeline.classList.add("js-timeline");
-          const chapters = gsap.utils.toArray<HTMLElement>(
-            timeline.querySelectorAll(".chapter"),
-          );
+        /* ---- Chapter 6: the package becomes a brand ---- */
+        const contract = document.querySelector<HTMLElement>("[data-fx-contract]");
+        if (contract) {
           const tl = gsap.timeline({
             scrollTrigger: {
-              trigger: timeline,
-              start: "top 70%",
-              end: "bottom 60%",
+              trigger: contract,
+              start: "top 65%",
+              end: "top 15%",
               scrub: 0.5,
             },
           });
-          tl.to({}, { duration: 1 }); // spacer: callbacks below ride this scrub
-          chapters.forEach((chapter, i) => {
-            const at = (i / chapters.length) * 0.9;
-            tl.add(() => {
-              chapter.classList.toggle(
-                "is-active",
-                (tl.scrollTrigger?.progress ?? 0) >= at,
-              );
-            }, at + 0.02);
-          });
+          tl.fromTo(
+            contract.querySelector(".pkg-label"),
+            { autoAlpha: 0, y: 8 },
+            { autoAlpha: 1, y: 0, duration: 0.3 },
+          )
+            .fromTo(
+              contract.querySelector(".pkg-fill-rect"),
+              { scaleY: 0 },
+              { scaleY: 1, duration: 0.4 },
+              0.25,
+            )
+            .fromTo(
+              contract.querySelector(".pkg-check"),
+              { autoAlpha: 0, scale: 0.4, transformOrigin: "50% 50%" },
+              { autoAlpha: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)" },
+              0.7,
+            );
         }
+
+        /* ---- Chapter 7: stamps press in ---- */
+        ScrollTrigger.batch("[data-fx-stamp]", {
+          start: "top 85%",
+          once: true,
+          onEnter: (els) =>
+            gsap.fromTo(
+              els,
+              { autoAlpha: 0, scale: 0.75, rotation: -6 },
+              {
+                autoAlpha: 1,
+                scale: 1,
+                rotation: 0,
+                duration: 0.55,
+                ease: "back.out(1.8)",
+                stagger: 0.12,
+              },
+            ),
+        });
 
         return () => cleanups.forEach((fn) => fn());
       },

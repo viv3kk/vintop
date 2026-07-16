@@ -395,29 +395,219 @@ html {
   }
 }
 
-/* ---- Hero stage: full-bleed powder scene behind the headline ---- */
+/* ---- Hero stage: the transformation scene ---- */
 
 .hero-stage {
   position: relative;
   overflow: clip;
 }
 
-.powder-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 1400ms var(--ease-out-quart);
-  pointer-events: none;
-}
-
-.powder-canvas.is-ready {
-  opacity: 1;
-}
-
 .hero-stage > .hero-content {
   position: relative;
   z-index: 1;
+}
+
+.softserve-stage {
+  position: relative;
+  height: clamp(320px, 48vh, 500px);
+}
+
+.softserve-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out-quart);
+}
+
+.softserve-canvas.is-ready {
+  opacity: 1;
+}
+
+.softserve-svg {
+  display: block;
+  height: 100%;
+  margin-inline: auto;
+}
+
+.softserve-svg .sv-milk,
+.softserve-svg .sv-powder {
+  opacity: 0; /* ingredients only appear while their beat plays */
+}
+
+/* Spec-sheet captions that ride the hero timeline */
+
+.spec-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  transition: color 320ms var(--ease-out-quart), opacity 320ms var(--ease-out-quart);
+}
+
+.spec-step-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  transform: translateY(-0.05rem);
+  transition:
+    border-color 320ms var(--ease-out-quart),
+    background-color 320ms var(--ease-out-quart),
+    box-shadow 320ms var(--ease-out-quart);
+}
+
+.spec-step.is-active {
+  color: var(--ink);
+}
+
+.spec-step.is-active .spec-step-dot {
+  border-color: var(--brand);
+  background: var(--brand);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand) 20%, transparent);
+}
+
+.spec-step.is-done .spec-step-dot {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+
+.continuity-dot {
+  position: absolute;
+  left: 50%;
+  bottom: -2.25rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--brand);
+  opacity: 0;
+}
+
+/* ---- Magnetic buttons (JS adds the pull; CSS keeps it composed) ---- */
+
+.btn-magnetic {
+  display: inline-block;
+  transition: transform 240ms var(--ease-out-quart);
+  will-change: transform;
+}
+
+.btn-magnetic:active {
+  transform: scale(0.97) !important;
+}
+
+/* ---- Chapter 3: conveyor ---- */
+
+.belt-line {
+  height: 2px;
+  background-image: linear-gradient(
+    to right,
+    var(--brand) 0 55%,
+    transparent 55% 100%
+  );
+  background-size: 26px 2px;
+}
+
+.cat-card {
+  transition: transform 340ms var(--ease-out-quart), box-shadow 340ms var(--ease-out-quart);
+}
+
+.cat-card:hover,
+.cat-card:focus-within {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--ink) 35%, transparent);
+}
+
+.cat-products {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms var(--ease-out-quart);
+}
+
+.cat-card:hover .cat-products,
+.cat-card:focus-within .cat-products {
+  grid-template-rows: 1fr;
+}
+
+.cat-products > div {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .cat-products {
+    grid-template-rows: 1fr; /* touch + reduced motion: always disclosed */
+  }
+}
+
+/* ---- Chapter 5: station vignettes ---- */
+
+.travel-pouch {
+  position: absolute;
+  top: -0.65rem;
+  left: 0;
+  width: 2.1rem;
+  opacity: 0;
+  will-change: transform;
+}
+
+.vignette {
+  display: block;
+  width: 4.5rem;
+  margin-inline: auto;
+  color: var(--brand);
+}
+
+.vg-spin {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* ---- Chapter 6: package transformation ---- */
+
+.pkg-fill-rect {
+  transform-origin: bottom;
+  transform-box: fill-box;
+  transform: scaleY(0);
+}
+
+.pkg-label,
+.pkg-check {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pkg-fill-rect {
+    transform: none;
+  }
+  .pkg-label,
+  .pkg-check {
+    opacity: 1;
+  }
+}
+
+/* ---- Chapter 7: trust stamps ---- */
+
+.stamp {
+  border: 2px solid var(--brand);
+  border-radius: 999px;
+  color: var(--brand);
+}
+
+/* ---- Selector (Chapter 4) ---- */
+
+.maker-pill {
+  transition:
+    background-color 220ms var(--ease-out-quart),
+    color 220ms var(--ease-out-quart),
+    border-color 220ms var(--ease-out-quart);
+}
+
+.maker-pill[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
 }
 
 /* ---- Header choreography (driven by ScrollFX) ---- */
@@ -478,6 +668,54 @@ html {
 .station.is-active .station-dot {
   background: var(--brand);
   box-shadow: 0 0 0 5px color-mix(in oklab, var(--brand) 18%, transparent);
+}
+
+/* ---- Animated link underline ---- */
+
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 2px;
+  transition: background-size 260ms var(--ease-out-quart);
+  padding-bottom: 2px;
+}
+
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link-underline {
+    background-size: 0% 2px;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 2px;
+  }
+}
+
+/* ---- Chapter 2: the heritage line draws across the eras ---- */
+
+.timeline-draw {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .js-timeline .timeline-draw {
+    display: block;
+  }
+  .js-timeline .chapter {
+    border-top-color: transparent; /* the drawn line replaces the borders */
+  }
 }
 
 /* ---- Timeline scrub activation: chapters light up in sequence ---- */

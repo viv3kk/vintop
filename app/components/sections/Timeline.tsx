@@ -21,6 +21,12 @@ const CHAPTERS = [
   },
 ];
 
+const COUNTERS = [
+  { to: 50, suffix: "+", label: "years in the food industry" },
+  { to: 20, suffix: "+", label: "softy flavours manufactured" },
+  { to: 40, suffix: "+", label: "products across three ranges" },
+];
+
 export default function Timeline() {
   return (
     <section
@@ -33,7 +39,8 @@ export default function Timeline() {
           Fifty years in food. First in softy.
         </h2>
 
-        <ol className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="relative mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div aria-hidden="true" className="timeline-draw" />
           {CHAPTERS.map((chapter) => (
             <li
               key={chapter.year}
@@ -52,6 +59,28 @@ export default function Timeline() {
             </li>
           ))}
         </ol>
+
+        <dl className="type-spec mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-3">
+          {COUNTERS.map((c) => (
+            <div key={c.label}>
+              <dt className="sr-only">{c.label}</dt>
+              <dd>
+                <span
+                  data-count-to={c.to}
+                  data-count-suffix={c.suffix}
+                  className="text-[2.5rem] font-bold leading-none text-brand"
+                  style={{ fontStretch: "116%" }}
+                >
+                  {c.to}
+                  {c.suffix}
+                </span>
+                <span className="mt-2 block text-[0.9375rem] text-soft">
+                  {c.label}
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

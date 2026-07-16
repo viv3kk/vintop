@@ -1,17 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const NEEDS = [
   "Softy / ice-cream premix",
   "Bakery premixes & improvers",
   "Beverage premixes",
+  "Dessert & confectionery premixes",
   "Contract / private-label manufacturing",
   "Something else",
 ];
 
 export default function EnquiryForm() {
   const [sent, setSent] = useState(false);
+  const [need, setNeed] = useState(NEEDS[0]);
+
+  /* The "What are you making?" chapter pre-fills this select */
+  useEffect(() => {
+    function onNeed(e: Event) {
+      const value = (e as CustomEvent<string>).detail;
+      if (NEEDS.includes(value)) setNeed(value);
+    }
+    window.addEventListener("vintop:need", onNeed);
+    return () => window.removeEventListener("vintop:need", onNeed);
+  }, []);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,6 +90,8 @@ export default function EnquiryForm() {
           <span className="text-sm font-semibold">What do you need?</span>
           <select
             name="need"
+            value={need}
+            onChange={(e) => setNeed(e.target.value)}
             className="w-full min-w-0 rounded-lg border border-line bg-bg px-3.5 py-2.5 text-ink focus-visible:border-accent"
           >
             {NEEDS.map((need) => (
