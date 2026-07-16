@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     "Vintop Products Pvt. Ltd. manufactures premixes and instant blends for bakery, beverage, ice cream and HoReCa businesses. Pioneers of Softy ice-cream premix in India since 2001. FSSAI-standardised, contract manufacturing with low MOQs.",
 };
 
-const themeInit = `try{var p=new URLSearchParams(location.search);var qt=p.get("theme");var t=qt==="factory"||qt==="daylight"?qt:localStorage.getItem("vintop-theme");if(t==="factory")document.documentElement.dataset.theme="factory";if(qt)localStorage.setItem("vintop-theme",t==="factory"?"factory":"daylight");var TY=["archivo","anton","young","mono"];var qy=p.get("type");var y=TY.indexOf(qy)>-1?qy:localStorage.getItem("vintop-type");if(TY.indexOf(y)>-1&&y!=="archivo")document.documentElement.dataset.type=y;if(qy&&TY.indexOf(qy)>-1)localStorage.setItem("vintop-type",qy)}catch(e){}`;
+const themeInit = `try{var p=new URLSearchParams(location.search);var qt=p.get("theme");var t=qt==="factory"||qt==="daylight"?qt:localStorage.getItem("vintop-theme");if(t==="daylight")document.documentElement.dataset.theme="daylight";if(qt)localStorage.setItem("vintop-theme",t==="daylight"?"daylight":"factory");var TY=["archivo","anton","young","mono"];var qy=p.get("type");var y=TY.indexOf(qy)>-1?qy:localStorage.getItem("vintop-type");if(TY.indexOf(y)>-1&&y!=="archivo")document.documentElement.dataset.type=y;if(qy&&TY.indexOf(qy)>-1)localStorage.setItem("vintop-type",qy)}catch(e){}`;
 
 export default function RootLayout({
   children,

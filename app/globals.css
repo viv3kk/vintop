@@ -2,26 +2,26 @@
 
 /*
   Vintop design tokens — two committed art directions on one skeleton.
-  "daylight" (default): pure white, deep raspberry carries the brand.
-  "factory": near-black, raspberry + steel under low light.
+  "factory" (default): near-black, raspberry + steel under low light.
+  "daylight": pure white, deep raspberry carries the brand.
   All color in OKLCH. Contrast verified: ink/bg ≥ 7:1, muted/bg ≥ 4.5:1,
   on-brand text on brand fills ≥ 4.5:1 in both themes.
 */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --bg: oklch(1 0 0);
-  --surface: oklch(0.965 0.007 340);
-  --ink: oklch(0.185 0.015 340);
-  --muted: oklch(0.42 0.02 340);
-  --brand: oklch(0.36 0.147 340);
-  --brand-deep: oklch(0.285 0.12 340);
+  --bg: oklch(0.115 0 0);
+  --surface: oklch(0.165 0.01 340);
+  --ink: oklch(0.93 0.006 340);
+  --muted: oklch(0.705 0.015 340);
+  --brand: oklch(0.55 0.17 343);
+  --brand-deep: oklch(0.21 0.06 340);
   --on-brand: oklch(0.985 0.004 340);
-  --on-brand-soft: oklch(0.86 0.045 342);
-  --accent: oklch(0.46 0.105 235);
-  --line: oklch(0.885 0.012 340);
-  --line-on-brand: oklch(0.45 0.1 340);
+  --on-brand-soft: oklch(0.87 0.05 342);
+  --accent: oklch(0.8 0.1 220);
+  --line: oklch(0.27 0.012 340);
+  --line-on-brand: oklch(0.42 0.09 340);
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -83,20 +83,20 @@
   --font-spec-face: var(--font-spline-mono);
 }
 
-:root[data-theme="factory"] {
-  color-scheme: dark;
+:root[data-theme="daylight"] {
+  color-scheme: light;
 
-  --bg: oklch(0.115 0 0);
-  --surface: oklch(0.165 0.01 340);
-  --ink: oklch(0.93 0.006 340);
-  --muted: oklch(0.705 0.015 340);
-  --brand: oklch(0.55 0.17 343);
-  --brand-deep: oklch(0.21 0.06 340);
+  --bg: oklch(1 0 0);
+  --surface: oklch(0.965 0.007 340);
+  --ink: oklch(0.185 0.015 340);
+  --muted: oklch(0.42 0.02 340);
+  --brand: oklch(0.36 0.147 340);
+  --brand-deep: oklch(0.285 0.12 340);
   --on-brand: oklch(0.985 0.004 340);
-  --on-brand-soft: oklch(0.87 0.05 342);
-  --accent: oklch(0.8 0.1 220);
-  --line: oklch(0.27 0.012 340);
-  --line-on-brand: oklch(0.42 0.09 340);
+  --on-brand-soft: oklch(0.86 0.045 342);
+  --accent: oklch(0.46 0.105 235);
+  --line: oklch(0.885 0.012 340);
+  --line-on-brand: oklch(0.45 0.1 340);
 }
 
 @theme inline {
@@ -268,34 +268,128 @@ body {
   }
 }
 
-.hero-media {
-  animation: media-reveal 950ms var(--ease-out-expo) 240ms both;
-}
-
-@keyframes media-reveal {
-  from {
-    opacity: 0;
-    clip-path: inset(14% 4% 14% 4% round 1.5rem);
-    transform: scale(1.045);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0 0 round 1rem);
-    transform: scale(1);
-  }
-}
-
 .hero-chip {
   animation: rise-in 700ms var(--ease-out-expo) 1050ms both;
 }
 
-.hero-field {
+/* ---- Hero video backdrop ----
+   The clip (milk → premix → churn → soft-serve → sprinkles) is the proof
+   itself, so it fills the section rather than sitting in a media column.
+   A landscape cut (hero.*) plays on desktop and a portrait cut (hero-m.*)
+   on phones — HeroVideo swaps them at the 768px breakpoint. Both had two
+   baked-in artifacts (a generator watermark and a duplicate "VINTOP"
+   wordmark) removed at the asset level (the files are pre-processed); the
+   corner vignette here is now purely a cinematic grade, not a cover-up.
+   Fixed light-on-dark text tokens below are local to this section:
+   legibility over motion video, independent of the site's light/dark
+   theme toggle (same "section commits to its own register" precedent
+   SpecSpotlight already sets on --brand-deep). */
+
+.hero-video-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  background: var(--ink);
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 48%;
+}
+
+.hero-video-poster {
+  object-position: 42% 40%;
+}
+
+.hero-video-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    oklch(0.1 0 0 / 0.86) 0%,
+    oklch(0.1 0 0 / 0.68) 32%,
+    oklch(0.1 0 0 / 0.32) 58%,
+    oklch(0.1 0 0 / 0.12) 78%,
+    transparent 92%
+  );
+}
+
+.hero-video-vignette {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(
-      58% 46% at 12% 0%,
-      color-mix(in oklab, var(--brand) 8%, transparent),
-      transparent 72%
+      42% 55% at 100% 0%,
+      oklch(0.05 0 0 / 0.65),
+      transparent 60%
+    ),
+    radial-gradient(
+      46% 60% at 100% 100%,
+      oklch(0.05 0 0 / 0.72),
+      transparent 62%
     );
+}
+
+/* Portrait cut on phones: the content column stacks top-to-bottom over a
+   tall frame, so the scrim turns vertical (top-biased for the headline)
+   and the video centres rather than favouring the left. */
+@media (max-width: 767px) {
+  .hero-video,
+  .hero-video-poster {
+    object-position: 50% 46%;
+  }
+  .hero-video-scrim {
+    background: linear-gradient(
+      182deg,
+      oklch(0.1 0 0 / 0.82) 0%,
+      oklch(0.1 0 0 / 0.6) 40%,
+      oklch(0.1 0 0 / 0.52) 68%,
+      oklch(0.1 0 0 / 0.62) 100%
+    );
+  }
+  .hero-video-vignette {
+    background: radial-gradient(
+      70% 40% at 100% 100%,
+      oklch(0.05 0 0 / 0.6),
+      transparent 65%
+    );
+  }
+}
+
+.text-hero-ink {
+  color: oklch(0.99 0.003 90);
+}
+
+.text-hero-soft {
+  color: oklch(0.86 0.012 90);
+}
+
+.text-hero-brand {
+  color: oklch(0.78 0.135 348);
+}
+
+.hero-btn-ghost {
+  border: 1px solid oklch(1 0 0 / 0.32);
+  background: oklch(1 0 0 / 0.06);
+  color: oklch(0.99 0.003 90);
+  backdrop-filter: blur(6px);
+}
+
+.hero-btn-ghost:hover {
+  border-color: oklch(1 0 0 / 0.6);
+  background: oklch(1 0 0 / 0.12);
+}
+
+.hero-chip-glass {
+  border: 1px solid oklch(1 0 0 / 0.18);
+  background: oklch(0.08 0 0 / 0.55);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1.5rem 3rem -1.25rem oklch(0 0 0 / 0.65);
 }
 
 /* Scroll-driven list reveals. Scoped to real lists (timeline chapters,
@@ -361,11 +455,11 @@ body {
 
 /* Theme-conditional content (hero photo swaps with the art direction) */
 
-:root[data-theme="factory"] .only-daylight {
+:root:not([data-theme="daylight"]) .only-daylight {
   display: none;
 }
 
-:root:not([data-theme="factory"]) .only-factory {
+:root[data-theme="daylight"] .only-factory {
   display: none;
 }
 
@@ -395,24 +489,12 @@ html {
   }
 }
 
-/* ---- Hero stage: full-bleed powder scene behind the headline ---- */
+/* ---- Hero stage: full-bleed video behind the headline ---- */
 
 .hero-stage {
   position: relative;
   overflow: clip;
-}
-
-.powder-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 1400ms var(--ease-out-quart);
-  pointer-events: none;
-}
-
-.powder-canvas.is-ready {
-  opacity: 1;
+  background: var(--ink);
 }
 
 .hero-stage > .hero-content {
@@ -506,11 +588,11 @@ html {
   font-size: clamp(3.25rem, 13.5vw, 10.5rem);
   line-height: 0.86;
   letter-spacing: -0.02em;
-  color: color-mix(in oklab, var(--brand) 11%, transparent);
+  color: color-mix(in oklab, var(--brand) 22%, transparent);
   user-select: none;
   white-space: nowrap;
 }
 
-:root[data-theme="factory"] .footer-mark {
-  color: color-mix(in oklab, var(--brand) 22%, transparent);
+:root[data-theme="daylight"] .footer-mark {
+  color: color-mix(in oklab, var(--brand) 11%, transparent);
 }

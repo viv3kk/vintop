@@ -25,9 +25,9 @@ function subscribe(listener: () => void) {
 }
 
 function getTheme(): ThemeName {
-  return document.documentElement.dataset.theme === "factory"
-    ? "factory"
-    : "daylight";
+  return document.documentElement.dataset.theme === "daylight"
+    ? "daylight"
+    : "factory";
 }
 
 function getType(): TypeName {
@@ -38,8 +38,8 @@ function getType(): TypeName {
 }
 
 function applyTheme(next: ThemeName) {
-  if (next === "factory") {
-    document.documentElement.dataset.theme = "factory";
+  if (next === "daylight") {
+    document.documentElement.dataset.theme = "daylight";
   } else {
     delete document.documentElement.dataset.theme;
   }
@@ -102,7 +102,7 @@ function Row<T extends string>({
 }
 
 export default function ThemeWidget() {
-  const theme = useSyncExternalStore(subscribe, getTheme, () => "daylight" as const);
+  const theme = useSyncExternalStore(subscribe, getTheme, () => "factory" as const);
   const type = useSyncExternalStore(subscribe, getType, () => "archivo" as const);
 
   return (
